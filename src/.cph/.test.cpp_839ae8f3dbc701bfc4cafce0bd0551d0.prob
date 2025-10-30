@@ -1,0 +1,1 @@
+{"name":"Local: test","url":"c:\\Users\\khair\\AgriSageVisionApp\\src\\test.cpp","tests":[{"id":1761805638503,"input":"6\n0 1 1 0 0 0\n1 0 1 0 0 0\n1 1 0 0 0 0\n0 0 0 0 1 0\n0 0 0 1 0 0\n0 0 0 0 0 0\n","output":"3"}],"interactive":false,"memoryLimit":1024,"timeLimit":3000,"srcPath":"c:\\Users\\khair\\AgriSageVisionApp\\src\\test.cpp","group":"local","local":true}
