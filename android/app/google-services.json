@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "522571558849",
+    "project_id": "agrisage-vision",
+    "storage_bucket": "agrisage-vision.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522571558849:android:a62c3724dc5eaedd564940",
+        "android_client_info": {
+          "package_name": "com.agrisagevisionapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLABgCfKCCnfiM80M5AaZBKhuLnlvOyuk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

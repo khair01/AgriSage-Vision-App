@@ -1,97 +1,101 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import auth from '@react-native-firebase/auth'; // or your firebase/auth SDK
 
 export default function LoginScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleLogin = () => {
-    // simple validation
+  const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please enter both email and password.');
+      Alert.alert('Error', 'Please fill all fields');
       return;
     }
-
-    // pretend authentication for now
-    if (email === 'agent@gmail.com' && password === '1234') {
-      navigation.navigate('Agents');
-    } else {
-      Alert.alert('Invalid Credentials', 'Try agent@gmail.com / 1234');
+    try {
+      await auth().signInWithEmailAndPassword(email, password);
+      Alert.alert('Welcome', 'Login successful 🌿');
+    } catch (error: any) {
+      Alert.alert('Login Failed', error.message);
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Login to AgriSage Vision</Text>
+      <Text style={styles.title}>🌱 AgriSage Vision 🌱</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        placeholderTextColor="#999"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
+      <View style={styles.form}>
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          placeholderTextColor="#888"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          placeholderTextColor="#888"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor="#999"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+        <TouchableOpacity style={styles.button} onPress={handleLogin}>
+          <Text style={styles.buttonText}>Login</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Login</Text>
+        <Text style={styles.orText}>────────  or  ────────</Text>
+
+        <TouchableOpacity style={styles.socialButton}>
+          <Text style={styles.socialText}>🔵 Login with Facebook</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.socialButton}>
+          <Text style={styles.socialText}>🟥 Login with Google</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
+        <Text style={styles.footerText}>
+          New here? <Text style={styles.linkText}>Sign up</Text>
+        </Text>
       </TouchableOpacity>
-
-      <Text style={styles.hint}>Hint: agent@gmail.com / 1234</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    backgroundColor: '#E8F5E9',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#2E7D32',
-    marginBottom: 30,
-  },
+  container: { flex: 1, backgroundColor: '#F2FCE2', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  title: { fontSize: 26, fontWeight: '800', color: '#1B5E20', marginBottom: 30 },
+  form: { width: '100%', backgroundColor: '#fff', borderRadius: 16, padding: 20, elevation: 3 },
   input: {
-    width: '100%',
-    height: 50,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 15,
-    fontSize: 16,
-    marginBottom: 15,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: '#C8E6C9',
+    borderRadius: 10,
+    height: 50,
+    paddingHorizontal: 15,
+    marginBottom: 15,
+    color: '#333',
   },
   button: {
     backgroundColor: '#4CAF50',
     borderRadius: 10,
     paddingVertical: 12,
-    width: '100%',
     alignItems: 'center',
+    marginBottom: 10,
   },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
+  buttonText: { color: '#fff', fontSize: 18, fontWeight: '600' },
+  orText: { textAlign: 'center', color: '#888', marginVertical: 10 },
+  socialButton: {
+    backgroundColor: '#E8F5E9',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  hint: {
-    color: '#666',
-    fontSize: 13,
-    marginTop: 10,
-  },
+  socialText: { color: '#1B5E20', fontWeight: '500' },
+  footerText: { marginTop: 20, color: '#333' },
+  linkText: { color: '#4CAF50', fontWeight: '600' },
 });
