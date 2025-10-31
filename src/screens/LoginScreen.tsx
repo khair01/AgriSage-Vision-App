@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from '../../firebaseConfig';
 
 export default function LoginScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleLogin = () => {
-    // simple validation
+  const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please enter both email and password.');
       return;
     }
 
-    // pretend authentication for now
-    if (email === 'agent@gmail.com' && password === '1234') {
-      navigation.navigate('Agents');
-    } else {
-      Alert.alert('Invalid Credentials', 'Try agent@gmail.com / 1234');
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      Alert.alert('Success', 'Logged in successfully!');
+      navigation.navigate('Agents'); // your screen after login
+    } catch (error: any) {
+      Alert.alert('Login Failed', error.message);
     }
   };
 
@@ -47,7 +49,9 @@ export default function LoginScreen({ navigation }: any) {
         <Text style={styles.buttonText}>Login</Text>
       </TouchableOpacity>
 
-      <Text style={styles.hint}>Hint: agent@gmail.com / 1234</Text>
+      <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
+        <Text style={styles.hint}>Don’t have an account? Sign Up</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -90,8 +94,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   hint: {
-    color: '#666',
-    fontSize: 13,
-    marginTop: 10,
+    color: '#2E7D32',
+    fontSize: 14,
+    marginTop: 15,
   },
 });
