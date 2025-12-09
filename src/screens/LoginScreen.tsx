@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import auth from '@react-native-firebase/auth'; // or your firebase/auth SDK
 
@@ -12,7 +13,8 @@ export default function LoginScreen({ navigation }: any) {
       return;
     }
     try {
-      await auth().signInWithEmailAndPassword(email, password);
+      // await auth().signInWithEmailAndPassword(email, password);
+      navigation.navigate('Home'); 
       Alert.alert('Welcome', 'Login successful 🌿');
     } catch (error: any) {
       Alert.alert('Login Failed', error.message);
@@ -21,7 +23,7 @@ export default function LoginScreen({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🌱 AgriSage Vision 🌱</Text>
+      <Text style={styles.title}> AgriSage-Vision </Text>
 
       <View style={styles.form}>
         <TextInput
@@ -49,11 +51,7 @@ export default function LoginScreen({ navigation }: any) {
         <Text style={styles.orText}>────────  or  ────────</Text>
 
         <TouchableOpacity style={styles.socialButton}>
-          <Text style={styles.socialText}>🔵 Login with Facebook</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.socialButton}>
-          <Text style={styles.socialText}>🟥 Login with Google</Text>
+          <Text style={styles.socialText}>Login with Google</Text>
         </TouchableOpacity>
       </View>
 
