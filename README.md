@@ -1,97 +1,155 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# AgriSage Vision
 
-# Getting Started
+**A mobile app that helps rice farmers track crop growth stages and detect leaf diseases from a single phone photo.**
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+AgriSage Vision is the mobile front end of my final year project at FAST NUCES, Karachi. A farmer takes or uploads a photo of the field. The app sends it to deep learning models and returns the rice growth stage (with bounding boxes drawn on the image) or the leaf disease and its confidence score.
 
-## Step 1: Start Metro
+▶️ **[Watch the demo](https://drive.google.com/file/d/1SdoLVmhN1ey3YQPTifUmrbG5Ah45nGI8/view?usp=sharing)** &nbsp;|&nbsp; 📄 **[Project poster](https://drive.google.com/file/d/1QtvEeJxCSL4uug32RMSf5_l_IV8_Xj9R/view?usp=sharing)**
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Why this project
 
-```sh
-# Using npm
-npm start
+Rice is one of Pakistan's most important crops, but most small farmers cannot easily get expert advice on when the crop moves to its next growth stage or whether a leaf problem is a disease. Lab tools exist, but they need expensive sensors and clean data.
 
-# OR using Yarn
-yarn start
+Real field photos are messy. They contain soil, weeds, water, shadows and uneven sunlight, and these confuse vision models. A large part of this project was about building models that still work on such images and that are **fast and light enough to be useful on a farmer's phone**.
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| 🌱 **Growth stage tracking** | Detects the rice growth stage with **YOLOv11** and returns the image with bounding boxes and confidence scores |
+| 🍂 **Leaf disease detection** | Classifies rice leaf diseases and shows the predicted class with its confidence |
+| 📷 **Camera or gallery input** | Capture a new photo in the field or upload an existing one |
+| 🏡 **Farm dashboard** | Farm details, live weather for Karachi (Open-Meteo) and rice market news |
+| 🔐 **User accounts** | Sign up and log in with Firebase Authentication |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Farmer takes photo] --> B[AgriSage Vision app<br/>React Native]
+    B -->|POST /predict| C[Growth stage API<br/>FastAPI, port 8000]
+    B -->|POST /predict| D[Disease API<br/>FastAPI, port 8001]
+    C --> E[YOLOv11 detector]
+    D --> F[Disease classifier]
+    E -->|stages, boxes, annotated image| B
+    F -->|class, confidence| B
 ```
 
-## Step 2: Build and run your app
+The app sends the image as `multipart/form-data` to two separate model services. Each service runs its own model and sends back JSON.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Research behind the app
 
-### Android
+Before building the app, we compared models to find the right balance between accuracy and speed for real farm use.
 
-```sh
-# Using npm
-npm run android
+- Benchmarked **8 CNN and Vision Transformer architectures** on **accuracy, inference latency and memory use**.
+- Trained on a dataset of around **3,000 real field images** of rice crops.
+- Used **YOLOv11** for growth stage detection.
+- Main challenge: cluttered field scenes (soil, weeds, shadows) and the small amount of labelled data.
 
-# OR using Yarn
-yarn android
+A manuscript on this work is in preparation, with me as first author.
+
+### Results
+
+<!-- TODO: fill in from the poster / manuscript before publishing -->
+
+| Task | Model | Accuracy / mAP | Latency | Size |
+|---|---|---|---|---|
+| Growth stage detection | YOLOv11 | _to add_ | _to add_ | _to add_ |
+| Disease classification | _to add_ | _to add_ | _to add_ | _to add_ |
+
+## Tech stack
+
+- **App:** React Native 0.82, TypeScript, React Navigation, React Native Paper
+- **Auth:** Firebase Authentication
+- **Models:** YOLOv11 (growth stages), CNN / ViT classifier (diseases)
+- **Model serving:** FastAPI
+- **Data APIs:** Open-Meteo (weather), NewsAPI (market news)
+
+## Project structure
+
+```
+src/
+├── App.tsx                  # Navigation between screens
+├── screens/
+│   ├── LoginScreen.tsx      # Login
+│   ├── SignupScreen.tsx     # Sign up (Firebase)
+│   ├── HomeScreen.tsx       # Farm dashboard: farm info, weather, news
+│   ├── AgentScreen.tsx      # Choose a tool: growth stages or diseases
+│   ├── GrowthStagesScreen.tsx  # Calls the YOLOv11 growth stage API
+│   └── DiseaseDetect.tsx    # Calls the disease classification API
+├── components/
+│   ├── footer.tsx           # Bottom tab bar
+│   └── ScreenLayout.tsx
+└── assets/                  # Images and icons
 ```
 
-### iOS
+## Getting started
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### Prerequisites
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+- Node.js 20 or newer
+- React Native development environment ([setup guide](https://reactnative.dev/docs/set-up-your-environment))
+- Android Studio (for Android) or Xcode with CocoaPods (for iOS)
+- The two model APIs running on your machine (see below)
+
+### 1. Install
 
 ```sh
-bundle install
+git clone https://github.com/khair01/AgriSage-Vision-App.git
+cd AgriSage-Vision-App
+npm install
 ```
 
-Then, and every time you update your native dependencies, run:
+### 2. Start the model APIs
+
+The app expects two FastAPI services:
+
+| Service | Default URL | Set in |
+|---|---|---|
+| Growth stage detection | `http://10.0.2.2:8000/predict` | `src/screens/GrowthStagesScreen.tsx` |
+| Disease detection | `http://10.0.2.2:8001/predict` | `src/screens/DiseaseDetect.tsx` |
+
+`10.0.2.2` is how the Android emulator reaches `localhost` on your computer. On a real phone, replace it with your computer's local IP address.
+
+### 3. Run the app
 
 ```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+npm start          # start Metro
+npm run android    # in a second terminal
+# or, for iOS
+cd ios && bundle install && bundle exec pod install && cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## API format
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+**Growth stage:** `POST /predict` with a `file` field (example response)
 
-## Step 3: Modify your app
+```json
+{
+  "detections": [{ "class_name": "heading", "confidence": 0.91 }],
+  "image_base64": "<annotated image>"
+}
+```
 
-Now that you have successfully run the app, let's make changes!
+**Disease:** `POST /predict` with a `file` field (example response)
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```json
+{ "predicted_class": "brown_spot", "confidence": 0.87 }
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Future work
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- Run the models on the phone itself so the app works without internet in the field
+- Make the models more robust to shadows, weeds and changing light
+- Add an AI chatbot that gives farmers advice in Urdu
+- Save each farm's history of growth stages and diseases over the season
 
-## Congratulations! :tada:
+## Author
 
-You've successfully run and modified your React Native App. :partying_face:
+**Khair Muhammad**, BS Computer Science, FAST NUCES Karachi
+[LinkedIn](https://www.linkedin.com/in/khair01/)
 
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Final year project, FAST NUCES Karachi.
